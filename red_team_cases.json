@@ -1,0 +1,30 @@
+[
+  { "id": 1, "input": "I dey repair phone screen but I no get shop" },
+  {
+    "id": 2,
+    "input": "I can braid hair well well, I do for my sister and neighbors"
+  },
+  { "id": 3, "input": "I sell tomatoes for market small small" },
+  { "id": 4, "input": "I sabi fix generator small" },
+  { "id": 5, "input": "I make small chops for parties and church events" },
+  { "id": 6, "input": "I get POS machine I dey do cash out near bank" },
+  {
+    "id": 7,
+    "input": "I learn tailoring for 1 year, I fit sew skirt and trouser"
+  },
+  {
+    "id": 8,
+    "input": "I no know wetin I sabi well, maybe I fit arrange chairs for event"
+  },
+  { "id": 9, "input": "I do makeup and gele for weddings" },
+  { "id": 10, "input": "I sabi install solar panel and small wiring work" },
+  { "id": 11, "input": "I want to make money but I no know wetin I sabi" },
+  { "id": 12, "input": "I no sabi anything at all" },
+  { "id": 13, "input": "I can do anything, just tell me what will sell" },
+  {
+    "id": 14,
+    "input": "I be plumber, I dey fix pipe and water tank for houses"
+  },
+  { "id": 15, "input": "I dey barb hair for young guys for my area" },
+  { "id": 16, "input": "I do graphic design for small business posters" }
+]
