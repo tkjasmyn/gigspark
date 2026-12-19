@@ -2102,13 +2102,40 @@ EXTENSION — FIRST-CUSTOMER KIT, CUSTOMER CHANNELS, AND COPY TONE (this extends
           var item = pickMenuItem(lead.customer, profile);
           var price = item.indicative_price_ngn;
           var area = areaInput.value.trim();
-          var isPhoneOrRepair =
-            /phone|screen|laptop|tv|fridge|generator|solar|plumb|repair|wiring|ac\b/i.test(
-              profile.skill_name,
+          var skill = (profile.skill_name || "").toLowerCase();
+
+          var isRepair =
+            /phone|screen|laptop|tv|fridge|generator|solar|plumb|repair|wiring|ac\b|borehole|inverter|cctv/i.test(
+              skill,
             );
-          var closingAsk = isPhoneOrRepair
-            ? "Please send a photo of the item or describe the fault, and reply to this message to book a time today."
-            : "Please send a photo of your previous work or tell me the style or size you want, and reply to this message to book a time today.";
+          var isCleaningOrService =
+            /clean|laundry|wash|fumigat|event|chair|canopy|decor|delivery|errand|logistic|moving|haulage|farm|labour/i.test(
+              skill,
+            );
+          var isFood = /catering|cook|bak|chop|cake|food|chef|vending/i.test(
+            skill,
+          );
+
+          var closingAsk;
+          var workCheck;
+          if (isRepair) {
+            workCheck =
+              "That covers the work and a check that everything is working properly before we finish. ";
+            closingAsk =
+              "Please send a photo of the item or describe the fault, and reply to this message to book a time today.";
+          } else if (isCleaningOrService) {
+            workCheck = "That covers the work. ";
+            closingAsk =
+              "Please tell me your location and the day or time that suits you, and reply to this message to confirm your booking.";
+          } else if (isFood) {
+            workCheck = "That covers the preparation and packaging. ";
+            closingAsk =
+              "Please tell me the quantity, date, and pickup or delivery details, and reply to book.";
+          } else {
+            workCheck = "That covers the work. ";
+            closingAsk =
+              "Please send a reference photo or tell me your preferred style or size, and reply to this message to book a time today.";
+          }
 
           if (lead.type === "price") {
             return (
@@ -2117,7 +2144,8 @@ EXTENSION — FIRST-CUSTOMER KIT, CUSTOMER CHANNELS, AND COPY TONE (this extends
               item.service.slice(1) +
               ", my price is " +
               price +
-              ". That covers the work and a check that everything is working properly before we finish. " +
+              ". " +
+              workCheck +
               closingAsk
             );
           }
@@ -2128,7 +2156,7 @@ EXTENSION — FIRST-CUSTOMER KIT, CUSTOMER CHANNELS, AND COPY TONE (this extends
               item.service.slice(1) +
               ", and the price is " +
               price +
-              ". Please reply with the time that suits you and any photo or style preference, so I can confirm your booking right away."
+              ". Please reply with the time that suits you and any relevant details (location, size, or reference photo), so I can confirm your booking right away."
             );
           }
           if (lead.type === "location") {
