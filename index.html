@@ -1133,9 +1133,9 @@ Output:
     "dm_script": "Hello! I am offering phone screen repair services from ₦5,000. If you or someone you know needs a quick fix today, let me know.",
     "income_math": "3 jobs × ₦5,000 = ₦15,000 this weekend",
     "local_channels": [
-      "Your immediate street or compound WhatsApp group",
-      "Local phone accessory or repair cluster near you",
-      "Church or mosque youth and community group"
+      "Phone accessory kiosks or cyber cafés near your area — offer a ₦500–₦1,000 referral fee per cracked screen",
+      "Your compound/estate WhatsApp group — post 3 repaired-phone photos and your price list",
+      "Church, mosque, or campus/hostel community groups — ask 5 friends to refer anyone with a damaged screen"
     ]
   }
 }
@@ -1155,12 +1155,12 @@ Output:
 
         var EXTENSION_PROMPT = `
 
-EXTENSION — FIRST-CUSTOMER KIT, LOCATION SAFETY, AND CUSTOMER COPY TONE (this extends the base rules above; do not remove or override any base rule except where this extension explicitly supersedes the wording on whatsapp_status tone and local_channels specificity):
+EXTENSION — FIRST-CUSTOMER KIT, CUSTOMER CHANNELS, AND COPY TONE (this extends the base rules above; do not remove or override any base rule except where this extension explicitly supersedes the wording on whatsapp_status tone and local_channels specificity):
 - Also return "first_customer_kit" in every response, alongside the base fields.
 - The user message includes metadata: the skill description, the user's area/landmark in Ilorin (or "not provided"), and the selected customer copy tone ("English" or "Pidgin"). Follow that metadata.
 - CUSTOMER COPY TONE: Write "micro_offer", "whatsapp_status", and "dm_script" in clean Standard Nigerian business English when the tone is "English" (the default). Write them in Pidgin-English only when the tone is "Pidgin". This supersedes any earlier requirement that whatsapp_status be in Pidgin + English.
-- LOCATION SAFETY (CRITICAL): NEVER invent specific street names, compound names, market names, or landmarks. If the area is "not provided", "local_channels" must be generic with no proper-noun place names, for example: "Your immediate street/compound WhatsApp group", "Local artisan/trade cluster" (adapt the trade wording to the user's skill but keep it generic, with no proper nouns), "Church or mosque youth/community group". If the user DID provide an area/landmark, channels may reference that exact user-provided area/landmark wording, but still invent no streets, markets, or landmarks beyond it.
-- Normal case: first_customer_kit is an object with exactly these keys: "micro_offer" (one sentence, a small low-risk first offer a customer can say yes to today, with a ₦ price consistent with service_menu), "whatsapp_status" (ready-to-send WhatsApp status in the selected customer copy tone, includes the service and a call to send a direct message), "dm_script" (short direct message to send to 5 contacts, in the selected customer copy tone, asks for the job or a referral), "income_math" (one line like "3 jobs × ₦8,000 = ₦24,000 this weekend", arithmetic correct and price consistent with service_menu), "local_channels" (array of EXACTLY 3 strings following the LOCATION SAFETY rule above).
+- CUSTOMER CHANNELS RULE (CRITICAL): "local_channels" must be an array of EXACTLY 3 realistic, concrete channels tailored to the user's trade—who specifically to contact and what action/offer to give today. NEVER invent fake street/compound names or non-existent landmarks. If area is "not provided", use generic but real channel types adapted to the trade (e.g., for hair braiding: local salons offering a referral fee, female students/hostel or estate WhatsApp groups, church/mosque women's groups). If area IS provided, anchor to that exact user-provided area plus real trade-relevant channel types (e.g., hair braiding in Tanke: salons near Tanke Junction offering referral commission, female students/hostel groups around Tanke/Unilorin, church/mosque women's groups in Tanke). Each string must name the target person/place type AND the concrete ask (referral fee, photo post, DM offer).
+- Normal case: first_customer_kit is an object with exactly these keys: "micro_offer" (one sentence, a small low-risk first offer a customer can say yes to today, with a ₦ price consistent with service_menu), "whatsapp_status" (ready-to-send WhatsApp status in the selected customer copy tone, includes the service and a call to send a direct message), "dm_script" (short direct message to send to 5 contacts, in the selected customer copy tone, asks for the job or a referral), "income_math" (one line like "3 jobs × ₦8,000 = ₦24,000 this weekend", arithmetic correct and price consistent with service_menu), "local_channels" (array of EXACTLY 3 strings following the CUSTOMER CHANNELS RULE above).
 - Vague case: first_customer_kit MUST be null, service_menu MUST be [], clarifying_question_if_vague MUST be non-null. Do not invent a kit.
 - Normal case: clarifying_question_if_vague MUST be null.
 - Normal case full shape: {"skill_name": string, "detected_level": string, "evidence_summary": string, "service_menu": [exactly 3 objects with "service" and "indicative_price_ngn"], "first_action_today": string, "clarifying_question_if_vague": null, "first_customer_kit": {"micro_offer": string, "whatsapp_status": string, "dm_script": string, "income_math": string, "local_channels": [exactly 3 strings]}}
@@ -1659,12 +1659,12 @@ EXTENSION — FIRST-CUSTOMER KIT, LOCATION SAFETY, AND CUSTOMER COPY TONE (this 
           } else if (areaProvided) {
             checks.push({
               pass: true,
-              text: "Local channels mode: user-provided area used — channels may reference your area/landmark only",
+              text: "Local channels mode: user-provided area anchored — channels reference your area plus real trade channel types",
             });
           } else {
             checks.push({
               pass: true,
-              text: "Local channels mode: generic — no area was provided, so no specific place names should appear",
+              text: "Local channels mode: generic trade channels — no invented proper-noun streets or markets",
             });
           }
           // 6. Kit completeness
@@ -1892,7 +1892,7 @@ EXTENSION — FIRST-CUSTOMER KIT, LOCATION SAFETY, AND CUSTOMER COPY TONE (this 
           );
           kitWrap.appendChild(el("div", "income-math", kit.income_math));
           kitWrap.appendChild(
-            el("div", "section-title", "Tell these people and places today"),
+            el("div", "section-title", "3 real outreach channels for today"),
           );
           var chans = el("div", "channels");
           kit.local_channels.forEach(function (ch) {
@@ -1980,7 +1980,6 @@ EXTENSION — FIRST-CUSTOMER KIT, LOCATION SAFETY, AND CUSTOMER COPY TONE (this 
           var isPhone = /phone|screen/i.test(
             profile.skill_name + " " + first.service,
           );
-          var priceService = isPhone ? first.service : first.service;
           if (index === 0) {
             return {
               type: "price",
@@ -2019,6 +2018,14 @@ EXTENSION — FIRST-CUSTOMER KIT, LOCATION SAFETY, AND CUSTOMER COPY TONE (this 
           var item = pickMenuItem(lead.customer, profile);
           var price = item.indicative_price_ngn;
           var area = areaInput.value.trim();
+          var isPhoneOrRepair =
+            /phone|screen|laptop|tv|fridge|generator|solar|plumb|repair|wiring|ac\b/i.test(
+              profile.skill_name,
+            );
+          var closingAsk = isPhoneOrRepair
+            ? "Please send a photo of the item or describe the fault, and reply to this message to book a time today."
+            : "Please send a photo of your previous work or tell me the style or size you want, and reply to this message to book a time today.";
+
           if (lead.type === "price") {
             return (
               "Hello, thank you for reaching out. For " +
@@ -2026,7 +2033,8 @@ EXTENSION — FIRST-CUSTOMER KIT, LOCATION SAFETY, AND CUSTOMER COPY TONE (this 
               item.service.slice(1) +
               ", my price is " +
               price +
-              ". That covers the work and a check that everything is working properly before you leave. Please send a photo of the item or describe the fault, and reply to this message to book a time today."
+              ". That covers the work and a check that everything is working properly before we finish. " +
+              closingAsk
             );
           }
           if (lead.type === "availability") {
@@ -2036,7 +2044,7 @@ EXTENSION — FIRST-CUSTOMER KIT, LOCATION SAFETY, AND CUSTOMER COPY TONE (this 
               item.service.slice(1) +
               ", and the price is " +
               price +
-              ". Please reply with the time that suits you and a photo of the job if you can, so I can confirm your booking right away."
+              ". Please reply with the time that suits you and any photo or style preference, so I can confirm your booking right away."
             );
           }
           if (lead.type === "location") {
@@ -2198,9 +2206,9 @@ EXTENSION — FIRST-CUSTOMER KIT, LOCATION SAFETY, AND CUSTOMER COPY TONE (this 
               "Hello! I am offering phone screen repair services from ₦5,000. If you or someone you know needs a quick fix today, let me know.",
             income_math: "3 jobs × ₦5,000 = ₦15,000 this weekend",
             local_channels: [
-              "Your immediate street or compound WhatsApp group",
-              "Local phone accessory or repair cluster near you",
-              "Church or mosque youth and community group",
+              "Phone accessory kiosks or cyber cafés near your area — offer a ₦500–₦1,000 referral fee per cracked screen",
+              "Your compound/estate WhatsApp group — post 3 repaired-phone photos and your price list",
+              "Church, mosque, or campus/hostel community groups — ask 5 friends to refer anyone with a damaged screen",
             ],
           },
         };
