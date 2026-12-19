@@ -5,7 +5,7 @@ Built solo onsite (Dec 18–19, 2026) for the theme: _Agentic AI: Building Skill
 
 ## Live Prototype
 
-**[INSERT YOUR LIVE VERCEL LINK HERE, e.g. https://gigspark.vercel.app]**
+**https://gigspark-omega.vercel.app/**
 
 > No login, no account, no API key entry required. Open the link and click **Load Test Case → Phone repair → Build my gig** (or **Load Sample Output (Offline Demo)** if offline).
 
