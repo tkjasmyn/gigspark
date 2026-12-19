@@ -1817,23 +1817,107 @@ EXTENSION — FIRST-CUSTOMER KIT, CUSTOMER CHANNELS, AND COPY TONE (this extends
             cb.appendChild(el("p", "cb-q", d.clarifying_question_if_vague));
             card.appendChild(cb);
             card.appendChild(el("p", "evidence", d.evidence_summary));
+
             var act = el("div", "action-box");
             act.appendChild(el("strong", null, "What to do now"));
             act.appendChild(document.createTextNode(d.first_action_today));
             card.appendChild(act);
-            card.appendChild(el("div", "section-title", "Your service menu"));
-            card.appendChild(
+
+            // Inline reply box
+            var replyWrap = el("div", "wa-card");
+            replyWrap.appendChild(
+              el("p", "wa-title", "Reply here to continue"),
+            );
+            replyWrap.appendChild(
               el(
-                "div",
-                "empty-menu",
-                "No services yet — answer the question above with one thing you have done before, then tap \u201CBuild my gig\u201D again.",
+                "p",
+                "wa-sub",
+                "Type one concrete thing you have done before. GigSpark will build your menu right away.",
               ),
             );
+            var replyInput = document.createElement("input");
+            replyInput.type = "text";
+            replyInput.className = "text-input";
+            replyInput.id = "clarifyReplyInput";
+            replyInput.setAttribute("autocomplete", "off");
+            replyInput.setAttribute(
+              "placeholder",
+              "e.g., I help neighbours fix phone chargers, or I cook small chops for church events",
+            );
+            replyWrap.appendChild(replyInput);
+
+            var replyBtn = el(
+              "button",
+              "btn-primary",
+              "Continue with this answer",
+            );
+            replyBtn.type = "button";
+            replyBtn.style.marginTop = "12px";
+            replyBtn.addEventListener("click", function () {
+              var ans = replyInput.value.trim();
+              if (!ans) {
+                replyInput.focus();
+                return;
+              }
+              skillInput.value = ans;
+              buildGig();
+            });
+            replyWrap.appendChild(replyBtn);
+
+            replyInput.addEventListener("keydown", function (ev) {
+              if (ev.key === "Enter") {
+                ev.preventDefault();
+                replyBtn.click();
+              }
+            });
+
+            // Quick discovery for users who are not sure
+            replyWrap.appendChild(
+              el(
+                "div",
+                "section-title",
+                "Not sure? Pick something you have ever done (even unpaid)",
+              ),
+            );
+            var quickAnswers = [
+              "I help neighbours or family with phone, charging, or small electronics fixes",
+              "I cook or bake food or small chops for family, church, or parties",
+              "I buy and sell small items, run errands, or help with POS and airtime transfers",
+              "I braid hair, cut hair, or do makeup for friends and family",
+              "I clean compounds, wash clothes, or help arrange chairs at events",
+            ];
+            var quickWrap = document.createElement("div");
+            quickWrap.style.display = "flex";
+            quickWrap.style.flexWrap = "wrap";
+            quickWrap.style.gap = "8px";
+            quickWrap.style.marginTop = "8px";
+            quickAnswers.forEach(function (qa) {
+              var qBtn = el("button", "btn-secondary", qa);
+              qBtn.type = "button";
+              qBtn.style.textAlign = "left";
+              qBtn.style.fontSize = "13px";
+              qBtn.style.padding = "8px 12px";
+              qBtn.style.minHeight = "36px";
+              qBtn.addEventListener("click", function () {
+                skillInput.value = qa;
+                buildGig();
+              });
+              quickWrap.appendChild(qBtn);
+            });
+            replyWrap.appendChild(quickWrap);
+            replyWrap.appendChild(
+              el(
+                "p",
+                "field-help",
+                "You do not need a shop or formal training. Even small tasks you do for people around you can become paid gigs.",
+              ),
+            );
+            card.appendChild(replyWrap);
             card.appendChild(
               el(
                 "div",
                 "wa-note",
-                "Your WhatsApp outreach link will appear here after a gig is generated. Answer the question above first, then build your gig.",
+                "Your service menu, First-Customer Kit, and WhatsApp outreach link will appear here as soon as you reply.",
               ),
             );
             gigResult.appendChild(card);
